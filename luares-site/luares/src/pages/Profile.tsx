@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../store/auth'
 export default function Profile() {
-  const { user, profile, update, uploadAvatar, signOut } = useAuth(); const [name, setName] = useState(profile?.username ?? ''); const [msg, setMsg] = useState('')
-  if (!user) return <p className="p-8 text-sm">Você não está conectado. <Link to="/login" className="underline">Entrar ou criar conta</Link></p>
-  if (!profile) return <p className="p-8 text-sm text-mute">Carregando perfil…</p>
+  const { user, profile, update, uploadAvatar, signOut } = useAuth(); const [name, setName] = useState(profile?.username ?? ''); const [msg, setMsg] = useState(''); const authError = useAuth(s => s.authError)
+  useEffect(() => { setName(profile?.username ?? '') }, [profile?.username])
+  if (!user) return <p className="p-8 text-sm">{authError && <span className="block mb-3">Não foi possível entrar: {authError}</span>}Você não está conectado. <Link to="/login" className="underline">Entrar ou criar conta</Link></p>
+  if (!profile) return <p className="p-8 text-sm text-mute">{authError ?? 'Carregando perfil…'}</p>
   const run = async (f: () => Promise<void>, ok: string) => { setMsg(''); try { await f(); setMsg(ok) } catch (e: any) { setMsg(e.message) } }
   return (
     <div className="p-6 md:p-8 max-w-lg space-y-6"><h1 className="font-display text-3xl">Perfil</h1>
