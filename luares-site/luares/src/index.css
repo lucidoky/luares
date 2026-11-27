@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@theme{--color-ink:#090909;--color-ink2:#141414;--color-ink3:#202020;--color-mute:#a1a1a1;--font-sans:Manrope,system-ui,sans-serif;--font-display:Fraunces,Georgia,serif}
+html,body,#root{height:100%}body{background:#090909;color:#fff;font-family:var(--font-sans);margin:0}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#202020;border-radius:8px}
+.moon-load{width:22px;height:22px;border-radius:50%;background:linear-gradient(90deg,#fff 50%,#202020 50%);animation:ph 1.6s ease-in-out infinite}
+@keyframes ph{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
+.spin-slow{animation:sp 18s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.5);opacity:0}}.jam-ring{animation:ring 2.4s ease-out infinite}
