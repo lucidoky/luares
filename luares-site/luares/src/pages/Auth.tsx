@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../store/auth'
 import Moon from '../components/Moon'
 export default function AuthPage() {
-  const nav = useNavigate(); const { signIn, signUp } = useAuth(); const [mode, setMode] = useState<'in' | 'up'>('in')
+  const nav = useNavigate(); const { signIn, signUp, signInDiscord } = useAuth(); const [mode, setMode] = useState<'in' | 'up'>('in')
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [user, setUser] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false)
   if (!supabase) return <p className="p-8 text-sm">Para criar conta, configure o Supabase no arquivo .env (veja o README) e reinicie o app.</p>
   const valid = /^[a-z0-9_]{3,20}$/.test(user)
@@ -21,5 +21,8 @@ export default function AuthPage() {
       <input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha" className={inp} />
       {msg && <p role="alert" className="mb-3 text-sm">{msg}</p>}
       <button disabled={busy || !email || pw.length < 6 || (mode === 'up' && !valid)} onClick={submit} className="w-full rounded-full bg-white text-ink py-2.5 text-sm font-medium disabled:opacity-30">{mode === 'in' ? 'Entrar' : 'Criar conta'}</button>
+      <div className="flex items-center gap-3 my-5 text-xs text-mute"><span className="h-px flex-1 bg-ink3" />ou<span className="h-px flex-1 bg-ink3" /></div>
+      <button disabled={busy} onClick={() => { setBusy(true); setMsg(''); signInDiscord().catch((e: any) => { setMsg(e.message); setBusy(false) }) }}
+        className="w-full rounded-full bg-[#5865F2] text-white py-2.5 text-sm font-medium hover:brightness-110 disabled:opacity-40">Continuar com o Discord</button>
     </div></div>)
 }
