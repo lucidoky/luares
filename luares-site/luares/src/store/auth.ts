@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { startSync, stopSync } from '../lib/sync'
 export interface Profile { id: string; username: string; avatar_url: string | null; is_public: boolean }
 interface A { user: { id: string; email?: string } | null; profile: Profile | null; ready: boolean
-  init: () => Promise<void>; signIn: (e: string, p: string) => Promise<void>; signUp: (e: string, p: string, u: string) => Promise<boolean>; signOut: () => Promise<void>
+  init: () => Promise<void>; signIn: (e: string, p: string) => Promise<void>; signUp: (e: string, p: string, u: string) => Promise<boolean>; signInDiscord: () => Promise<void>; signOut: () => Promise<void>
   update: (patch: Partial<Pick<Profile, 'username' | 'avatar_url' | 'is_public'>>) => Promise<void>; uploadAvatar: (f: File) => Promise<void> }
 let loaded: string | null = null
 export const useAuth = create<A>((set, get) => {
@@ -20,6 +20,7 @@ export const useAuth = create<A>((set, get) => {
       await apply((await supabase.auth.getSession()).data.session?.user ?? null); set({ ready: true }) },
     signIn: async (email, password) => { const { error } = await supabase!.auth.signInWithPassword({ email, password }); if (error) throw error },
     signUp: async (email, password, username) => { const { data, error } = await supabase!.auth.signUp({ email, password, options: { data: { username } } }); if (error) throw error; return !data.session },
+    signInDiscord: async () => { const { error } = await supabase!.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: `${location.origin}/profile` } }); if (error) throw error },
     signOut: async () => { await supabase!.auth.signOut(); stopSync(); loaded = null; set({ user: null, profile: null }) },
     update: async patch => { const u = get().user; if (!u || !supabase) return
       const { data, error } = await supabase.from('profiles').update(patch).eq('id', u.id).select().single()
