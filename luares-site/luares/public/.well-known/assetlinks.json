@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.luaresu.twa",
+        "sha256_cert_fingerprints": ["94:0D:4F:B6:10:A9:6E:96:15:AC:4F:8F:10:3F:5B:34:71:AE:02:3B:85:5A:72:57:5E:FD:32:41:40:63:67:9F"]
+      }
+    }]
 
