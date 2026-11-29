@@ -1,9 +1,60 @@
 @import "tailwindcss";
 @theme{--color-ink:#090909;--color-ink2:#141414;--color-ink3:#202020;--color-mute:#a1a1a1;--font-sans:Manrope,system-ui,sans-serif;--font-display:Fraunces,Georgia,serif}
 html,body,#root{height:100%}body{background:#090909;color:#fff;font-family:var(--font-sans);margin:0}
-::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#202020;border-radius:8px}
+::selection{background:rgba(150,160,255,.35)}
+:focus-visible{outline:2px solid rgba(180,188,255,.85);outline-offset:2px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#262626;border-radius:8px}::-webkit-scrollbar-thumb:hover{background:#3a3a3a}
+
+/* fundo: luz suave que se move devagar atrás de tudo */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 35% at 15% 10%,rgba(120,130,255,.14),transparent 70%),radial-gradient(35% 30% at 85% 90%,rgba(190,150,255,.10),transparent 70%),radial-gradient(30% 25% at 70% 15%,rgba(255,255,255,.04),transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.06)}}
+
 .moon-load{width:22px;height:22px;border-radius:50%;background:linear-gradient(90deg,#fff 50%,#202020 50%);animation:ph 1.6s ease-in-out infinite}
 @keyframes ph{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
 .spin-slow{animation:sp 18s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.5);opacity:0}}.jam-ring{animation:ring 2.4s ease-out infinite}
+
+/* entradas */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.page-in{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shimmer{to{background-position:-200% 0}}
+.shimmer{background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 70%) 0 0/200% 100%;animation:shimmer 1.6s linear infinite}
+
+/* vidro */
+@layer components{.glass{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}}
+
+/* menu: ao passar o mouse o texto cresce um pouco e um brilho aparece atrás */
+.nav-item{position:relative;isolation:isolate;display:flex;align-items:center;gap:.75rem;border-radius:.75rem;padding:.65rem .75rem;font-size:.875rem;color:var(--color-mute);transition:color .25s,background .25s}
+.nav-item::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;transition:opacity .3s;
+  background:radial-gradient(110% 150% at 15% 50%,rgba(160,170,255,.30),rgba(160,170,255,.08) 55%,transparent 80%);box-shadow:0 0 28px rgba(140,150,255,.18)}
+.nav-item svg{flex-shrink:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+.nav-label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform-origin:left center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.nav-item:hover,.nav-item:focus-visible{color:#fff}
+.nav-item:hover::before,.nav-item:focus-visible::before{opacity:1}
+.nav-item:hover .nav-label,.nav-item:focus-visible .nav-label{transform:scale(1.08)}
+.nav-item:hover svg,.nav-item:focus-visible svg{transform:scale(1.15);filter:drop-shadow(0 0 8px rgba(190,198,255,.8))}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.06)}
+.nav-item.active::before{opacity:.65}
+.nav-item.active svg{filter:drop-shadow(0 0 6px rgba(190,198,255,.6))}
+
+/* cartões da Home */
+@layer components{.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .35s,border-color .3s}
+.card:hover,.card:focus-visible{transform:translateY(-5px);background:rgba(255,255,255,.07);border-color:rgba(190,198,255,.25);box-shadow:0 18px 44px -14px rgba(130,140,255,.45)}}
+.card:active{transform:translateY(-2px) scale(.99)}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}.eq i{width:3px;background:#fff;border-radius:2px;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+
+/* barras de posição e volume */
+input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.18) var(--p,0%)) center/100% 4px no-repeat;cursor:pointer;transition:background-size .2s}
+input[type=range]:hover{background-size:100% 6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8);opacity:0;transition:opacity .2s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{opacity:1}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8)}
+input[type=range]::-moz-range-track{background:transparent}
+input[type=range]:disabled{opacity:.4;cursor:default}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
